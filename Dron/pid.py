@@ -1,6 +1,5 @@
 from .config import MAX_CORRECCION
 
-
 class PID:
     def __init__(self, kp, ki, kd):
         self.kp = kp
@@ -23,8 +22,7 @@ class PID:
     def reset(self):
         self.integral = 0.0
 
-
-class FiltroComplementario:
+class FiltroComplementario: #esto es de un repo que explicaba el filtro complementario de control por pid
     def __init__(self, alpha):
         self.alpha = alpha
         self.roll = 0.0

@@ -1,6 +1,6 @@
 
-SSID = "DRON_SIXSEVENALDO" # nombre pre
-PASSWORD = "TungTung67" # cambiar posteriormente si ya muchos la tienen
+SSID = "DRON_SIXSEVENALDO"
+PASSWORD = "BrrBrr67"
 
 MPU_ADDRESS = 0x68
 I2C_ID = 1
@@ -14,7 +14,7 @@ MOTOR_PINS = (28, 22, 27, 26)
 ESC_MINIMO_NS = 1_000_000
 ESC_INICIO_NS = 1_200_000
 
-# Valores de trabajo expresados en milisegundos nosete olvide
+# Valores de trabajo expresados en milisegundos jeje nosete olvide
 BASE_MIN = 1.8
 BASE_MAX = 2.0
 MOTOR_MIN = 1.8

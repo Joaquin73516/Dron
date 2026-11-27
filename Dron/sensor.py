@@ -1,10 +1,10 @@
 import time
 import math
 from machine import Pin, I2C
-from .config import *
+from .config import I2C_ID, I2C_SDA, I2C_SCL, I2C_FREQ, MPU_ADDRESS
 
 
-class Sensor:
+class MPU:
     def __init__(self):
         self.i2c = I2C(
             I2C_ID,

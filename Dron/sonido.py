@@ -34,3 +34,5 @@ class Buzzer:
     def cerrar(self):
         self.apagar()
         self.pwm.deinit()
+
+      

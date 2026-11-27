@@ -1,7 +1,5 @@
-from .estado import *
-from .motores import *
-from .websocket import *
-from .sensor import *
-from .controlador import *
-
-# asi importo todo sin poner cada variable en la importacion desde main
+from .estado import Estado
+from .motores import Motores
+from .sensor import MPU as Sensor
+from .controlador import Controlador
+from .websocket import ServidorWebSocket

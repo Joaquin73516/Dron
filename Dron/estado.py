@@ -1,6 +1,5 @@
 import time
 
-
 class Estado:
     def __init__(self):
         self.comando = {
@@ -27,7 +26,7 @@ class Estado:
 
             valor = float(valor)
 
-            # Rechaza NaN e infinito sin depender de math.isfinite en teoria y segun un indu.
+            # Rechaza NaN e infinito sin depender de math.isfinite.
             if valor != valor or abs(valor) == float("inf"):
                 continue
 

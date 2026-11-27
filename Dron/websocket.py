@@ -40,7 +40,7 @@ class ServidorWebSocket:
             self.estado.conectado = True
             self.estado.ultimo_mensaje = time.ticks_ms()
 
-            print("Conectado")
+            print("[WS] Cliente conectado")
 
             try:
                 while True:
@@ -57,11 +57,10 @@ class ServidorWebSocket:
                     except (ValueError, TypeError):
                         continue
 
-                    self.estado.ultimo_mensaje = time.ticks_ms()
                     self.estado.actualizar(datos)
 
             except Exception as error:
-                print("Conexion cerrada:", error)
+                print("[WS] Error:", error)
 
             finally:
                 self.estado.conectado = False
@@ -69,7 +68,7 @@ class ServidorWebSocket:
 
                 self.estado.detener_comandos()
 
-                print("Desconectado")
+                print("[WS] Cliente desconectado")
 
     def iniciar_wifi(self):
 
@@ -78,23 +77,24 @@ class ServidorWebSocket:
         self.ap.config(
             essid=SSID,
             password=PASSWORD,
-            authmode=network.AUTH_WPA2_PSK
+            authmode=3
         )
 
         while not self.ap.active():
             pass
 
-        print("Punto de acceso activo")
-    
+        print("[WIFI] Red activa")
+        print("[WIFI] IP:", self.ap.ifconfig()[0])
 
-    async def iniciar(self,port=80):
+    async def iniciar(self):
 
         self.iniciar_wifi()
 
-        print(f"ws://192.168.4.1:{port}/ws")
+        print("[HTTP] http://192.168.4.1/")
+        print("[WS] ws://192.168.4.1/ws")
 
         await self.app.start_server(
             host="0.0.0.0",
-            port=port,
+            port=80,
             debug=False
         )
