@@ -1,0 +1,37 @@
+
+SSID = "DRON_SIXSEVENALDO" # nombre pre
+PASSWORD = "TungTung67" # cambiar posteriormente si ya muchos la tienen
+
+MPU_ADDRESS = 0x68
+I2C_ID = 1
+I2C_SDA = 14
+I2C_SCL = 15
+I2C_FREQ = 10_000
+
+BUZZER_PIN = 1
+MOTOR_PINS = (28, 22, 27, 26)
+
+ESC_MINIMO_NS = 1_000_000
+ESC_INICIO_NS = 1_200_000
+
+# Valores de trabajo expresados en milisegundos nosete olvide
+BASE_MIN = 1.8
+BASE_MAX = 2.0
+MOTOR_MIN = 1.8
+MOTOR_MAX = 2.0
+
+MAX_ANGULO = 15
+MAX_CORRECCION = 0.05
+ALPHA = 0.98
+
+KP_ROLL = 0.008
+KI_ROLL = 0.00005
+KD_ROLL = 0.0012
+
+KP_PITCH = 0.008
+KI_PITCH = 0.00005
+KD_PITCH = 0.0012
+
+TIEMPO_ARMADO_MS = 1_000
+TIMEOUT_COMUNICACION_MS = 1_500
+MAX_DT = 0.05
