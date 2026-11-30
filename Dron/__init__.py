@@ -1,5 +1,3 @@
-from .estado import Estado
-from .motores import Motores
-from .sensor import MPU as Sensor
-from .controlador import Controlador
-from .websocket import ServidorWebSocket
+from .componentes import *
+from .loop_principal import *
+from .controladores import *
