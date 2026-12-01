@@ -1,11 +1,16 @@
+
 from machine import Pin, PWM
+
+
 class Motores:
-  
+
     PINES = (28, 22, 27, 26)
 
     FRECUENCIA = 50
-    MINIMO_US = 1000
-    MAXIMO_US = 2000
+
+    MINIMO_ARMADO = 1_000_000
+    MINIMO_VUELO = 1_500_000
+    MAXIMO = 2_000_000
 
     def __init__(self):
         self.pwm = []
@@ -18,11 +23,13 @@ class Motores:
         self.detener()
 
     def _escribir(self, indice, valor):
-        valor = max(0.0, min(1.0, valor))
-        pulso = self.MINIMO_US + valor * (
-            self.MAXIMO_US - self.MINIMO_US
+        valor = max(0.0, min(1.0, float(valor)))
+
+        pulso = self.MINIMO_VUELO + valor * (
+            self.MAXIMO - self.MINIMO_VUELO
         )
-        self.pwm[indice].duty_ns(int(pulso * 1000))
+
+        self.pwm[indice].duty_ns(int(pulso))
 
     def controlar(self, throttle, roll, pitch, yaw):
         throttle = max(0.0, min(1.0, float(throttle)))
@@ -30,7 +37,6 @@ class Motores:
         pitch = max(-1.0, min(1.0, float(pitch)))
         yaw = max(-1.0, min(1.0, float(yaw)))
 
-        
         mezclas = (
             throttle + pitch + roll - yaw,
             throttle + pitch - roll + yaw,
@@ -43,9 +49,10 @@ class Motores:
 
     def detener(self):
         for motor in self.pwm:
-            motor.duty_ns(self.MINIMO_US * 1000)
+            motor.duty_ns(self.MINIMO_ARMADO)
 
     def desinicializar(self):
         self.detener()
+
         for motor in self.pwm:
             motor.deinit()

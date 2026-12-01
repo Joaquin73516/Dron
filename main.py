@@ -2,22 +2,22 @@ import asyncio
 import network
 import time
 from microdot import Microdot
+import ujson
 from microdot.websocket import with_websocket
 from Dron import *
 
 SSID = "DRON_SIXSEVENALDO"
 PASSWORD = "BrrBrr67"
 PUERTO = 8765
-TIMEOUT_MS = 500
+TIMEOUT_MS = 1500
 
 
 class Servidor:
     def __init__(self):
         self.app = Microdot()
-        self.componentes = crear_componentes()
+        self.componentes = {}
         self.motores = Motores()
         self.loop = LoopPrincipal(self.componentes, self.motores)
-        self.ultimo_mensaje = time.ticks_ms()
 
     async def hotspot(self):
         wlan = network.WLAN(network.AP_IF)
@@ -30,16 +30,18 @@ class Servidor:
         while not wlan.active():
             await asyncio.sleep_ms(100)
 
-        print("[WIFI] Hotspot:", wlan.ifconfig()[0])
+        print("IP:", wlan.ifconfig()[0])
         return wlan
 
     def rutas(self):
+        
         @self.app.route("/ws")
         @with_websocket
-        async def recibir_comandos(request, ws):
+        async def recibir_info(request, ws):
             print("Conectado")
             try:
                 while True:
+
                     mensaje = await ws.receive()
 
                     if mensaje is None:
@@ -48,32 +50,27 @@ class Servidor:
                     if isinstance(mensaje, bytes):
                         mensaje = mensaje.decode()
 
-                    try:
-                        import ujson
-                        datos = ujson.loads(mensaje)
-                    except Exception:
-                        continue
+                    datos = ujson.loads(mensaje)
 
-                    if actualizar(self.componentes, datos):
-                        self.ultimo_mensaje = time.ticks_ms()
+                    actualizar(datos, self.componentes)
 
-            except Exception as error:
-                print("Error:", error)
-
-            finally:
-                clear(self.componentes)
-                print("Desconectado")
+            except Exception as e:
+                print("[WS] Error:", e)
 
     async def comunicacion(self):
         while True:
-            diferencia = time.ticks_diff(
-                time.ticks_ms(),
-                self.ultimo_mensaje
-            )
-
-            if diferencia > TIMEOUT_MS:
-                clear(self.componentes)
-
+        
+                
+            if self.componentes.get("revision"):
+                
+                diferencia = time.ticks_diff(
+                    time.ticks_ms(),
+                    self.componentes["revision"]
+                )
+                
+                if diferencia > TIMEOUT_MS:
+                    self.componentes.clear()
+                
             await asyncio.sleep_ms(20)
 
     async def main(self):
@@ -98,6 +95,10 @@ async def iniciar():
 try:
     feed.encendido()
     asyncio.run(iniciar())
+except KeyboardInterrupt:
+    feed.encendido()
+    pass
+
 except Exception as error:
     print("Error:", error)
 finally:

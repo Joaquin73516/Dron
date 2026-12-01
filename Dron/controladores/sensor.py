@@ -1,12 +1,24 @@
+
 from machine import I2C, Pin
+from time import sleep_ms
 
 
 class MPU9250:
+
     DIRECCION = 0x68
     REGISTRO_ID = 0x75
     REGISTRO_INICIO = 0x3B
 
-    def __init__(self, sda=14, scl=15, bus=1, frecuencia=100000):
+    MUESTRAS_CALIBRACION = 2000
+    INTERVALO_CALIBRACION = 3
+
+    def __init__(
+        self,
+        sda=14,
+        scl=15,
+        bus=1,
+        frecuencia=100000
+    ):
         self.i2c = I2C(
             bus,
             sda=Pin(sda),
@@ -20,6 +32,10 @@ class MPU9250:
         self.i2c.writeto_mem(self.DIRECCION, 0x6B, b"\x00")
         self.i2c.writeto_mem(self.DIRECCION, 0x1C, b"\x00")
         self.i2c.writeto_mem(self.DIRECCION, 0x1B, b"\x00")
+
+        self.offset_gyro = (0.0, 0.0, 0.0)
+
+        self.calibrar()
 
     @staticmethod
     def _signed(high, low):
@@ -46,10 +62,43 @@ class MPU9250:
             "gyro": (gx, gy, gz)
         }
 
+    def calibrar(self):
+
+        suma = [0, 0, 0]
+
+        # Estabilización inicial
+        sleep_ms(1000)
+
+        for _ in range(self.MUESTRAS_CALIBRACION):
+
+            datos = self.leer_raw()
+            gyro = datos["gyro"]
+
+            for i in range(3):
+                suma[i] += gyro[i]
+
+            sleep_ms(self.INTERVALO_CALIBRACION)
+
+        self.offset_gyro = tuple(
+            valor / self.MUESTRAS_CALIBRACION
+            for valor in suma
+        )
+
     def leer(self):
+
         datos = self.leer_raw()
 
         return {
-            "accel_g": tuple(v / 16384 for v in datos["accel"]),
-            "gyro_dps": tuple(v / 131 for v in datos["gyro"])
+            "accel_g": tuple(
+                v / 16384
+                for v in datos["accel"]
+            ),
+
+            "gyro_dps": tuple(
+                (v - offset) / 131
+                for v, offset in zip(
+                    datos["gyro"],
+                    self.offset_gyro
+                )
+            )
         }
